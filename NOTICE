@@ -1,0 +1,31 @@
+Jev2DMP
+Copyright (c) 2026 William Gacquer
+
+Ce logiciel est distribué selon les termes de la Licence Publique de l'Union
+Européenne (EUPL), version 1.2 (SPDX-License-Identifier: EUPL-1.2).
+Le texte intégral de la licence figure dans le fichier LICENSE joint à ce dépôt.
+
+Sauf obligation légale ou accord écrit, ce logiciel est fourni « EN L'ÉTAT »,
+sans garantie d'aucune sorte. En contexte hospitalier, la validation clinique,
+la conformité HDS/RGPD et les règles de versement au DMP demeurent sous la
+responsabilité de l'établissement utilisateur.
+
+------------------------------------------------------------------------------
+Composants tiers et référentiels utilisés au déploiement (non inclus dans ce dépôt)
+------------------------------------------------------------------------------
+
+1. Référentiels nationaux NOS (JDV_J57-ClassCode-DMP, JDV_J66-TypeCode-DMP,
+   ASS_X16-CorrespondanceType-Classe-DMP) :
+   Publiés par l'Agence du Numérique en Santé (ANS) — https://mos.esante.gouv.fr/NOS/
+   (Licence Ouverte / Open Licence 2.0 Etalab, codes LOINC régis par les
+   conditions d'utilisation Regenstrief Institute).
+
+2. vLLM (moteur d'inférence) :
+   Licence Apache-2.0 — https://github.com/vllm-project/vllm
+
+3. Modèles décisionnels Clef-2 (Cloudflare/clef-2, IteraCompute/clef-2-NVFP4) :
+   Licence Apache-2.0 (vérifier la carte du modèle choisi sur Hugging Face).
+
+4. Proxy dmp-classifier :
+   Compilé uniquement avec la bibliothèque standard Go (licence BSD-3-Clause),
+   sans dépendance Go tierce.

@@ -1,0 +1,20 @@
+# Secrets & certificats locaux
+*.env
+*.key
+*.pem
+*.crt
+auth.env
+
+# Données de test / extraits cliniques / benchmarks locaux
+*.jsonl
+*.csv
+*.tsv
+*.log
+echantillon*
+data/
+
+# Sauvegardes & fichiers temporaires
+*.bak
+*.tmp
+*~
+.DS_Store

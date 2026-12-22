@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 William Gacquer
+# SPDX-License-Identifier: EUPL-1.2
+
+{
+    # Surface d'attaque minimale : pas d'API d'administration locale
+    admin off
+    # Évite toute tentative ACME / Let's Encrypt sur un réseau hospitalier fermé
+    auto_https disable_redirects
+}
+
+# Remplacer par le FQDN interne signé par votre PKI hospitalière
+dmp-mcp.chu.local:443 {
+    # Certificat serveur + clé privée issus de la PKI interne (permissions 0640 root:caddy)
+    tls /etc/caddy/certs/dmp-mcp.crt /etc/caddy/certs/dmp-mcp.key {
+        protocols tls1.2 tls1.3
+    }
+
+    # Limite de taille de corps (alignée sur main.go : 32 Mo pour scans/images ;
+    # réduire à 2MB si vous n'exposez que du Markdown texte sur /mcp)
+    request_body {
+        max_size 32MB
+    }
+
+    # En-têtes de sécurité basiques (sans fuite de version serveur)
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+
+    # Journalisation métadonnées uniquement (Caddy ne logue jamais le corps HTTP).
+    # Filtrage explicite des en-têtes sensibles et paramètres d'URL.
+    log {
+        output file /var/log/caddy/dmp-mcp-access.log {
+            roll_size 20MiB
+            roll_keep 5
+            roll_keep_for 720h
+        }
+        format filter {
+            wrap json
+            fields {
+                request>headers>Authorization delete
+                request>headers>Cookie delete
+                request>uri_query delete
+            }
+        }
+    }
+
+    # Optionnel : restreindre aux VLANs / sous-réseaux applicatifs du CHU
+    @denied_ip {
+        not remote_ip 127.0.0.1 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+    }
+    respond @denied_ip 403
+
+    # Optionnel (requiert Caddy compilé avec : xcaddy build --with github.com/mholt/caddy-ratelimit)
+    # rate_limit {
+    #     zone dmp_per_ip {
+    #         key    {remote_host}
+    #         events 30
+    #         window 1m
+    #     }
+    # }
+
+    # Liste blanche stricte des routes exposées
+    @allowed {
+        path /mcp /classify /healthz /readyz /matrix/stats
+    }
+
+    handle @allowed {
+        reverse_proxy 127.0.0.1:8080 {
+            flush_interval -1
+            transport http {
+                dial_timeout 5s
+                response_header_timeout 120s
+            }
+        }
+    }
+
+    # Tout le reste est rejeté
+    handle {
+        respond "Not Found" 404
+    }
+}
